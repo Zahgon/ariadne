@@ -41,9 +41,7 @@ try:
 except ImportError:
 
     def parse_form(*_args, **_kwargs):
-        raise NotImplementedError(
-            "WSGI file uploads requires 'python-multipart' library."
-        )
+        pass
 
 
 __all__ = ["FormData", "GraphQL", "GraphQLMiddleware"]
@@ -199,11 +197,7 @@ class GraphQL:
 
         `start_response`: a callable used to begin new HTTP response.
         """
-        start_response(
-            HttpStatusResponse.BAD_REQUEST.value, [("Content-Type", CONTENT_TYPE_JSON)]
-        )
-        error_json = {"errors": [{"message": error.message}]}
-        return [json.dumps(error_json).encode("utf-8")]
+        pass
 
     def handle_http_error(
         self, error: HttpError, start_response: Callable
@@ -219,9 +213,7 @@ class GraphQL:
 
         `start_response`: a callable used to begin new HTTP response.
         """
-        start_response(error.status, [("Content-Type", CONTENT_TYPE_TEXT_PLAIN)])
-        response_body = error.message or error.status
-        return [str(response_body).encode("utf-8")]
+        pass
 
     def handle_request(self, environ: dict, start_response: Callable) -> list[bytes]:
         """Handles WSGI HTTP request and returns a a response to the client.
@@ -234,12 +226,7 @@ class GraphQL:
 
         `start_response`: a callable used to begin new HTTP response.
         """
-        if environ["REQUEST_METHOD"] == "GET":
-            return self.handle_get(environ, start_response)
-        if environ["REQUEST_METHOD"] == "POST":
-            return self.handle_post(environ, start_response)
-
-        return self.handle_not_allowed_method(environ, start_response)
+        pass
 
     def handle_get(self, environ: dict, start_response) -> list[bytes]:
         """Handles WSGI HTTP GET request and returns a response to the client.
@@ -252,20 +239,12 @@ class GraphQL:
 
         `start_response`: a callable used to begin new HTTP response.
         """
-        query_params = parse_query_string(environ)
-        if self.execute_get_queries and query_params and query_params.get("query"):
-            return self.handle_get_query(environ, start_response, query_params)
-        if self.introspection:
-            return self.handle_get_explorer(environ, start_response)
-
-        return self.handle_not_allowed_method(environ, start_response)
+        pass
 
     def handle_get_query(
         self, environ: dict, start_response, query_params: dict
     ) -> list[bytes]:
-        data = self.extract_data_from_get(query_params)
-        result = self.execute_query(environ, data)
-        return self.return_response_from_result(start_response, result)
+        pass
 
     def extract_data_from_get(self, query_params: dict) -> dict:
         """Extracts GraphQL data from GET request's querystring.
@@ -276,25 +255,7 @@ class GraphQL:
 
         `query_params`: a `dict` with parsed query string.
         """
-        query = query_params["query"].strip()
-        operation_name = query_params.get("operationName", "").strip()
-        variables = query_params.get("variables", "").strip()
-
-        clean_variables = None
-
-        if variables:
-            try:
-                clean_variables = json.loads(variables)
-            except (TypeError, ValueError, json.JSONDecodeError) as ex:
-                raise HttpBadRequestError(
-                    "Variables query arg is not a valid JSON"
-                ) from ex
-
-        return {
-            "query": query,
-            "operationName": operation_name or None,
-            "variables": clean_variables,
-        }
+        pass
 
     def handle_get_explorer(self, environ: dict, start_response) -> list[bytes]:
         """Handles WSGI HTTP GET explorer request and returns a response to the client.
@@ -307,16 +268,7 @@ class GraphQL:
 
         `start_response`: a callable used to begin new HTTP response.
         """
-        explorer_html = self.explorer.html(environ)
-        if isawaitable(explorer_html):
-            raise ValueError("Explorer HTML can't be awaitable.")
-        if not explorer_html:
-            return self.handle_not_allowed_method(environ, start_response)
-
-        start_response(
-            HttpStatusResponse.OK.value, [("Content-Type", CONTENT_TYPE_TEXT_HTML)]
-        )
-        return [cast(str, explorer_html).encode("utf-8")]
+        pass
 
     def handle_post(self, environ: dict, start_response: Callable) -> list[bytes]:
         """Handles WSGI HTTP POST request and returns a a response to the client.
@@ -329,9 +281,7 @@ class GraphQL:
 
         `start_response`: a callable used to begin new HTTP response.
         """
-        data = self.get_request_data(environ)
-        result = self.execute_query(environ, data)
-        return self.return_response_from_result(start_response, result)
+        pass
 
     def get_request_data(self, environ: dict) -> Any:
         """Extracts GraphQL request data from request.
@@ -342,17 +292,7 @@ class GraphQL:
 
         `environ`: a WSGI environment dictionary.
         """
-        content_type = environ.get("CONTENT_TYPE", "")
-        content_type = content_type.split(";")[0]
-
-        if content_type == DATA_TYPE_JSON:
-            return self.extract_data_from_json_request(environ)
-        if content_type == DATA_TYPE_MULTIPART:
-            return self.extract_data_from_multipart_request(environ)
-
-        raise HttpBadRequestError(
-            f"Posted content must be of type {DATA_TYPE_JSON} or {DATA_TYPE_MULTIPART}"
-        )
+        pass
 
     def extract_data_from_json_request(self, environ: dict) -> Any:
         """Extracts GraphQL data from JSON request.
@@ -363,13 +303,7 @@ class GraphQL:
 
         `environ`: a WSGI environment dictionary.
         """
-        request_content_length = self.get_request_content_length(environ)
-        request_body = self.get_request_body(environ, request_content_length)
-
-        try:
-            return json.loads(request_body)
-        except ValueError as ex:
-            raise HttpBadRequestError("Request body is not a valid JSON") from ex
+        pass
 
     def get_request_content_length(self, environ: dict) -> int:
         """Validates and returns value from `Content-length` header.
@@ -383,17 +317,7 @@ class GraphQL:
 
         `environ`: a WSGI environment dictionary.
         """
-        try:
-            content_length = int(environ.get("CONTENT_LENGTH", 0))
-            if content_length < 1:
-                raise HttpBadRequestError(
-                    "Content length header is missing or incorrect"
-                )
-            return content_length
-        except (TypeError, ValueError) as ex:
-            raise HttpBadRequestError(
-                "Content length header is missing or incorrect"
-            ) from ex
+        pass
 
     def get_request_body(self, environ: dict, content_length: int) -> bytes:
         """Returns request's body.
@@ -408,12 +332,7 @@ class GraphQL:
 
         `content_length`: an `int` with content length.
         """
-        if not environ.get("wsgi.input"):
-            raise HttpBadRequestError("Request body cannot be empty")
-        request_body = environ["wsgi.input"].read(content_length)
-        if not request_body:
-            raise HttpBadRequestError("Request body cannot be empty")
-        return request_body
+        pass
 
     def extract_data_from_multipart_request(self, environ: dict) -> Any:
         """Extracts GraphQL data from `multipart/form-data` request.
@@ -424,25 +343,7 @@ class GraphQL:
 
         `environ`: a WSGI environment dictionary.
         """
-        try:
-            form = parse_multipart_request(environ)
-        except (TypeError, ValueError) as ex:
-            raise HttpBadRequestError("Malformed request data") from ex
-
-        try:
-            operations = json.loads(form.getvalue("operations"))
-        except (TypeError, ValueError) as ex:
-            raise HttpBadRequestError(
-                "Request 'operations' multipart field is not a valid JSON"
-            ) from ex
-        try:
-            files_map = json.loads(form.getvalue("map"))
-        except (TypeError, ValueError) as ex:
-            raise HttpBadRequestError(
-                "Request 'map' multipart field is not a valid JSON"
-            ) from ex
-
-        return combine_multipart_data(operations, files_map, form.files)
+        pass
 
     def execute_query(self, environ: dict, data: Any) -> GraphQLResult:
         """Executes GraphQL query and returns its result.
@@ -456,28 +357,7 @@ class GraphQL:
 
         `data`: a GraphQL data.
         """
-        context_value = self.get_context_for_request(environ, data)
-        extensions = self.get_extensions_for_request(environ, context_value)
-        middleware = self.get_middleware_for_request(environ, context_value)
-
-        return graphql_sync(
-            self.schema,
-            data,
-            context_value=context_value,
-            root_value=self.root_value,
-            query_parser=self.query_parser,
-            query_validator=self.query_validator,
-            validation_rules=self.validation_rules,
-            require_query=environ["REQUEST_METHOD"] == "GET",
-            debug=self.debug,
-            introspection=self.introspection,
-            logger=self.logger,
-            error_formatter=self.error_formatter,
-            extensions=extensions,
-            middleware=middleware,
-            middleware_manager_class=self.middleware_manager_class,
-            execution_context_class=self.execution_context_class,
-        )
+        pass
 
     def get_context_for_request(self, environ: dict, data: Any) -> ContextValue | None:
         """Returns GraphQL context value for HTTP request.
@@ -491,9 +371,7 @@ class GraphQL:
 
         `data`: a GraphQL data.
         """
-        if callable(self.context_value):
-            return self.context_value(environ, data)
-        return self.context_value or {"request": environ}
+        pass
 
     def get_extensions_for_request(
         self, environ: dict, context: ContextValue | None
@@ -508,9 +386,7 @@ class GraphQL:
 
         `context`: a `ContextValue` for this request.
         """
-        if callable(self.extensions):
-            return self.extensions(environ, context)  # ty: ignore
-        return self.extensions
+        pass
 
     def get_middleware_for_request(
         self, environ: dict, context: ContextValue | None
@@ -525,12 +401,7 @@ class GraphQL:
 
         `context`: a `ContextValue` for this request.
         """
-        middleware = self.middleware
-        if callable(middleware):
-            middleware = middleware(environ, context)  # ty: ignore
-        if middleware:
-            return cast(MiddlewareList, middleware)
-        return None
+        pass
 
     def return_response_from_result(
         self, start_response: Callable, result: GraphQLResult
@@ -545,13 +416,7 @@ class GraphQL:
 
         `result`: a `GraphQLResult` for this request.
         """
-        success, response = result
-        if success or response.get("data") is not None:
-            status_str = HttpStatusResponse.OK.value
-        else:
-            status_str = HttpStatusResponse.BAD_REQUEST.value
-        start_response(status_str, [("Content-Type", CONTENT_TYPE_JSON)])
-        return [json.dumps(response).encode("utf-8")]
+        pass
 
     def handle_not_allowed_method(
         self, environ: dict, start_response: Callable
@@ -567,23 +432,7 @@ class GraphQL:
 
         `start_response`: a WSGI callable that initiates new response.
         """
-        allowed_methods = ["OPTIONS", "POST"]
-        if self.introspection:
-            allowed_methods.append("GET")
-
-        if environ["REQUEST_METHOD"] == "OPTIONS":
-            status_str = HttpStatusResponse.OK.value
-        else:
-            status_str = HttpStatusResponse.METHOD_NOT_ALLOWED.value
-
-        headers = [
-            ("Content-Type", CONTENT_TYPE_TEXT_PLAIN),
-            ("Content-Length", 0),
-            ("Allow", ", ".join(allowed_methods)),
-        ]
-
-        start_response(status_str, headers)
-        return []
+        pass
 
 
 class GraphQLMiddleware:
@@ -641,33 +490,11 @@ class GraphQLMiddleware:
 
 
 def parse_query_string(environ: dict) -> dict | None:
-    query_string = environ.get("QUERY_STRING")
-    if not query_string:
-        return None
-
-    try:
-        return dict(parse_qsl(query_string))
-    except (TypeError, ValueError):
-        return None
+    pass
 
 
 def parse_multipart_request(environ: dict) -> "FormData":
-    content_type = environ.get("CONTENT_TYPE")
-    headers = {"Content-Type": content_type}
-    form_data = FormData(content_type)
-
-    # Silence mypy error for this incorrect type.
-    # parse_form defines the type as dict[str, bytes] but works with
-    # dict[str, Optional[str | bytes]] and
-    # will throw ValueError if Content-Type is None.
-    parse_form(
-        headers,
-        environ["wsgi.input"],
-        form_data.on_field,
-        form_data.on_file,
-    )
-
-    return form_data
+    pass
 
 
 class FormData:
@@ -711,17 +538,7 @@ class FormData:
 
         `content_type`: a string with content type header's value.
         """
-        if not content_type:
-            return None
-
-        if "charset=" not in content_type:
-            return None
-
-        charset = content_type[content_type.index("charset=") + 8 :].strip()
-        if ";" in charset:
-            charset = charset[: charset.index(";")].strip()
-
-        return charset.lower() or None
+        pass
 
     def on_field(self, field):
         """Callback for HTTP request parser to provide field data.
@@ -729,9 +546,7 @@ class FormData:
         Field name and value is decoded using the encoding stored in `encoding`
         attribute and stored in `fields` attribute.
         """
-        field_name = field.field_name.decode(self.encoding)
-        field_value = field.value.decode(self.encoding)
-        self.fields[field_name] = field_value
+        pass
 
     def on_file(self, file):
         """Callback for HTTP request parser to provide file data.
@@ -739,8 +554,7 @@ class FormData:
         File's field name is decoded using the encoding stored in `encoding`
         attribute and stored in `files` attribute.
         """
-        field_name = file.field_name.decode(self.encoding)
-        self.files[field_name] = file
+        pass
 
     def getvalue(self, field_name: str) -> str:
         """Get form field's value.
@@ -751,4 +565,4 @@ class FormData:
 
         `field_name`: a `str` with name of form field to return the value for.
         """
-        return self.fields.get(field_name, "")
+        pass

@@ -226,8 +226,7 @@ class ScalarType(SchemaBindable):
             return date.strftime("%Y-%m-%d")
         ```
         """
-        self._serialize = f
-        return f
+        pass
 
     def set_value_parser(self, f: GraphQLScalarValueParser) -> GraphQLScalarValueParser:
         """Sets function as value parser for this scalar.
@@ -247,8 +246,7 @@ class ScalarType(SchemaBindable):
                 raise ValueError(f'"{value}" is not a date string in YYYY-MM-DD format.')
         ```
         """  # noqa: E501
-        self._parse_value = f
-        return f
+        pass
 
     def set_literal_parser(
         self, f: GraphQLScalarLiteralParser
@@ -273,8 +271,7 @@ class ScalarType(SchemaBindable):
                 raise ValueError(f'"{value}" is not a date string in YYYY-MM-DD format.')
         ```
         """  # noqa: E501
-        self._parse_literal = f
-        return f
+        pass
 
     # Alias above setters for consistent decorator API
     serializer = set_serializer
@@ -288,26 +285,9 @@ class ScalarType(SchemaBindable):
         scalar's attributes. If scalar's attribute already has other function
         set, this function is replaced with the new one.
         """
-        graphql_type = schema.type_map.get(self.name)
-        self.validate_graphql_type(graphql_type)
-        graphql_type = cast(GraphQLScalarType, graphql_type)
-
-        if self._serialize:
-            # See mypy bug https://github.com/python/mypy/issues/2427
-            graphql_type.serialize = self._serialize  # type: ignore
-        if self._parse_value:
-            graphql_type.parse_value = self._parse_value  # type: ignore
-        if self._parse_literal:
-            graphql_type.parse_literal = self._parse_literal  # type: ignore
+        pass
 
     def validate_graphql_type(self, graphql_type: GraphQLNamedType | None) -> None:
         """Validates that schema's GraphQL type associated with this `ScalarType`
         is a `scalar`."""
-        if not graphql_type:
-            raise ValueError(f"Scalar {self.name} is not defined in the schema")
-        if not isinstance(graphql_type, GraphQLScalarType):
-            raise ValueError(
-                f"{self.name} is defined in the schema, "
-                f"but it is instance of {type(graphql_type).__name__} "
-                f"(expected {GraphQLScalarType.__name__})"
-            )
+        pass

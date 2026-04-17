@@ -169,11 +169,10 @@ class InterfaceType(ObjectType):
 
 
         @interface_type.type_resolver
-        def type_resolver(obj: Any, *_) -> str: ...
+        def type_resolver(obj: Any, *_) -> str: pass
         ```
         """
-        self._resolve_type = type_resolver
-        return type_resolver
+        pass
 
     # Alias type resolver for consistent decorator API
     type_resolver = set_type_resolver
@@ -188,25 +187,9 @@ class InterfaceType(ObjectType):
         types implementing this interface and sets those resolvers on those types
         fields, but only if those fields don't already have other resolver set.
         """
-        graphql_type = schema.type_map.get(self.name)
-        self.validate_graphql_type(graphql_type)
-        graphql_type = cast(GraphQLInterfaceType, graphql_type)
-
-        graphql_type.resolve_type = self._resolve_type
-        self.bind_resolvers_to_graphql_type(graphql_type)
-
-        for object_type in schema.type_map.values():
-            if type_implements_interface(self.name, object_type):
-                self.bind_resolvers_to_graphql_type(object_type, replace_existing=False)
+        pass
 
     def validate_graphql_type(self, graphql_type: GraphQLNamedType | None) -> None:
         """Validates that schema's GraphQL type associated with this `InterfaceType`
         is an `interface`."""
-        if not graphql_type:
-            raise ValueError(f"Interface {self.name} is not defined in the schema")
-        if not isinstance(graphql_type, GraphQLInterfaceType):
-            raise ValueError(
-                f"{self.name} is defined in the schema, but it "
-                f"is instance of {type(graphql_type).__name__} "
-                f"(expected {GraphQLInterfaceType.__name__})"
-            )
+        pass

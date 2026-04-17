@@ -10,7 +10,7 @@ except ImportError:
     class _ThreadAdapter:
         @staticmethod
         async def run_sync(func: Callable[..., Any], *args: Any) -> Any:
-            return await asyncio.to_thread(func, *args)
+            pass
 
     to_thread: _ThreadAdapter = _ThreadAdapter()
 
@@ -181,11 +181,7 @@ class SubscriptionType(ObjectType):
         `name`: a `str` with a name of the GraphQL object's field in GraphQL schema to
         bind decorated source to.
         """
-        if not isinstance(name, str):
-            raise ValueError(
-                'source decorator should be passed a field name: @foo.source("name")'
-            )
-        return self.create_register_subscriber(name)
+        pass
 
     def create_register_subscriber(
         self, name: str
@@ -209,50 +205,7 @@ class SubscriptionType(ObjectType):
         subscription, and adds performance overhead from thread context switching.
         For high-concurrency scenarios, prefer async generators.
         """
-
-        def register_subscriber(generator: Subscriber) -> Subscriber:
-            is_sync_generator = inspect.isgeneratorfunction(
-                generator
-            ) and not inspect.isasyncgenfunction(generator)
-
-            if is_sync_generator:
-
-                async def async_wrapper(*args, **kwargs):
-                    sync_gen = generator(*args, **kwargs)
-
-                    try:
-                        while True:
-                            try:
-
-                                def get_next(gen: Any) -> Any:
-                                    return next(gen)
-
-                                value = await to_thread.run_sync(get_next, sync_gen)
-                                yield value
-                            except StopIteration:
-                                break
-                            except RuntimeError as e:
-                                if isinstance(
-                                    e.__cause__, StopIteration
-                                ) or "StopIteration" in str(e):
-                                    break
-                                raise
-                    finally:
-                        try:
-                            if hasattr(sync_gen, "close"):
-                                close_fn = cast(Callable[[], None], sync_gen.close)
-                                await to_thread.run_sync(close_fn)
-                        except (Exception, GeneratorExit):
-                            pass
-
-                wrapped: Subscriber = async_wrapper
-                self._subscribers[name] = wrapped
-                return wrapped
-            else:
-                self._subscribers[name] = generator
-                return generator
-
-        return register_subscriber
+        pass
 
     def set_source(self, name, generator: Subscriber) -> Subscriber:
         """Set a source for the field name.
@@ -270,46 +223,7 @@ class SubscriptionType(ObjectType):
         concurrent subscriptions and increases memory/performance overhead compared
         to async generators.
         """
-        is_sync_generator = inspect.isgeneratorfunction(
-            generator
-        ) and not inspect.isasyncgenfunction(generator)
-
-        if is_sync_generator:
-
-            async def async_wrapper(*args, **kwargs):
-                sync_gen = generator(*args, **kwargs)
-
-                try:
-                    while True:
-                        try:
-
-                            def get_next(gen: Any) -> Any:
-                                return next(gen)
-
-                            value = await to_thread.run_sync(get_next, sync_gen)
-                            yield value
-                        except StopIteration:
-                            break
-                        except RuntimeError as e:
-                            if isinstance(
-                                e.__cause__, StopIteration
-                            ) or "StopIteration" in str(e):
-                                break
-                            raise
-                finally:
-                    try:
-                        if hasattr(sync_gen, "close"):
-                            close_fn = cast(Callable[[], None], sync_gen.close)
-                            await to_thread.run_sync(close_fn)
-                    except (Exception, GeneratorExit):
-                        pass
-
-            wrapped: Subscriber = async_wrapper
-            self._subscribers[name] = wrapped
-            return wrapped
-        else:
-            self._subscribers[name] = generator
-            return generator
+        pass
 
     def bind_to_schema(self, schema: GraphQLSchema) -> None:
         """Binds this `SubscriptionType` instance to the instance of GraphQL schema.
@@ -317,18 +231,11 @@ class SubscriptionType(ObjectType):
         If it has any previously set subscription resolvers or source functions,
         those will be replaced with new ones from this instance.
         """
-        graphql_type = schema.type_map.get(self.name)
-        self.validate_graphql_type(graphql_type)
-        self.bind_resolvers_to_graphql_type(graphql_type)
-        self.bind_subscribers_to_graphql_type(graphql_type)
+        pass
 
     def bind_subscribers_to_graphql_type(self, graphql_type):
         """Binds this `SubscriptionType` instance's source functions.
 
         Source functions are set to fields `subscribe` attributes.
         """
-        for field, subscriber in self._subscribers.items():
-            if field not in graphql_type.fields:
-                raise ValueError(f"Field {field} is not defined on type {self.name}")
-
-            graphql_type.fields[field].subscribe = subscriber
+        pass

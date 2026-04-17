@@ -67,9 +67,7 @@ class GraphQLHandlerBase(ABC):
 
         https://asgi.readthedocs.io/en/latest/specs/main.html
         """
-        raise NotImplementedError(
-            "Subclasses of GraphQLHandlerBase must implement the 'handle' method."
-        )
+        pass
 
     def configure(
         self,
@@ -92,19 +90,7 @@ class GraphQLHandlerBase(ABC):
         Called by Ariadne ASGI GraphQL application as part of its
         initialization, propagating the configuration to it's handlers.
         """
-        self.context_value = context_value
-        self.debug = debug
-        self.error_formatter = error_formatter
-        self.execute_get_queries = execute_get_queries
-        self.execution_context_class = execution_context_class
-        self.introspection = introspection
-        self.explorer = explorer
-        self.logger = logger
-        self.query_parser = query_parser
-        self.query_validator = query_validator
-        self.root_value = root_value
-        self.schema = schema
-        self.validation_rules = validation_rules
+        pass
 
     async def get_context_for_request(
         self,
@@ -125,14 +111,7 @@ class GraphQLHandlerBase(ABC):
 
         `data`: a GraphQL data from connection.
         """
-        if callable(self.context_value):
-            context = self.context_value(request, data)
-
-            if isawaitable(context):
-                context = await context
-            return context
-
-        return self.context_value or {"request": request}
+        pass
 
 
 class GraphQLHttpHandlerBase(GraphQLHandlerBase):
@@ -213,5 +192,4 @@ class GraphQLWebsocketHandlerBase(GraphQLHandlerBase):
         to execute the `Query` and `Mutation` operations made over the
         websocket connections.
         """
-        super().configure(*args, **kwargs)
-        self.http_handler = http_handler
+        pass

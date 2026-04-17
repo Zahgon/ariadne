@@ -173,29 +173,9 @@ class InputType(SchemaBindable):
         fields `out_name` attributes. If field already has other out name set on
         its `out_name` attribute, this name is replaced with the new one.
         """
-        graphql_type = schema.type_map.get(self.name)
-        self.validate_graphql_type(graphql_type)
-        graphql_type = cast(GraphQLInputObjectType, graphql_type)
-
-        if self._out_type:
-            graphql_type.out_type = self._out_type  # type: ignore
-
-        if self._out_names:
-            for graphql_name, python_name in self._out_names.items():
-                if graphql_name not in graphql_type.fields:
-                    raise ValueError(
-                        f"Field {graphql_name} is not defined on type {self.name}"
-                    )
-                graphql_type.fields[graphql_name].out_name = python_name
+        pass
 
     def validate_graphql_type(self, graphql_type: GraphQLNamedType | None) -> None:
         """Validates that schema's GraphQL type associated with this `InputType`
         is an `input`."""
-        if not graphql_type:
-            raise ValueError(f"Type {self.name} is not defined in the schema")
-        if not isinstance(graphql_type, GraphQLInputObjectType):
-            raise ValueError(
-                f"{self.name} is defined in the schema, "
-                f"but it is instance of {type(graphql_type).__name__} "
-                f"(expected {GraphQLInputObjectType.__name__})"
-            )
+        pass

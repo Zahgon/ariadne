@@ -334,62 +334,20 @@ def make_executable_schema(
     }
     ```
     """
-
-    if isinstance(type_defs, list):
-        type_defs = join_type_defs(type_defs)
-
-    ast_document = parse(type_defs)
-    schema = build_ast_schema(ast_document)
-    normalized_bindables = normalize_bindables(*bindables)
-
-    for bindable in normalized_bindables:
-        if isinstance(bindable, SchemaBindable):
-            bindable.bind_to_schema(schema)
-
-    if convert_names_case:
-        convert_schema_names(
-            schema,
-            convert_names_case if callable(convert_names_case) else None,
-        )
-
-    if directives:
-        SchemaDirectiveVisitor.visit_schema_directives(schema, directives)
-
-    assert_valid_schema(schema)
-    validate_schema_default_enum_values(schema)
-    repair_schema_default_enum_values(schema)
-
-    return schema
+    pass
 
 
 def join_type_defs(type_defs: list[str]) -> str:
-    return "\n\n".join(t.strip() for t in type_defs)
+    pass
 
 
 def normalize_bindables(
     *bindables: SchemaBindables,
 ) -> list[SchemaBindable]:
-    normal_bindables: list[SchemaBindable] = []
-    for bindable in flatten_bindables(*bindables):
-        if isinstance(bindable, SchemaBindable):
-            normal_bindables.append(bindable)
-        elif issubclass(bindable, Enum):
-            normal_bindables.append(EnumType(bindable.__name__, bindable))
-        else:
-            raise ValueError(f"Unsupported type: {repr(bindable)}")
-
-    return normal_bindables
+    pass
 
 
 def flatten_bindables(
     *bindables: SchemaBindables,
 ) -> list[SchemaBindable | type[Enum]]:
-    new_bindables = []
-
-    for bindable in bindables:
-        if isinstance(bindable, list):
-            new_bindables.extend(bindable)
-        else:
-            new_bindables.append(bindable)
-
-    return new_bindables
+    pass

@@ -187,8 +187,8 @@ class GraphQL:
 
     async def handle_request(self, request: Request) -> Response:
         """Shortcut for `graphql_app.http_handler.handle_request(...)`."""
-        return await self.http_handler.handle_request(request)
+        pass
 
     async def handle_websocket(self, websocket: Any) -> Awaitable[Any]:
         """Shortcut for `graphql_app.websocket_handler.handle_websocket(...)`."""
-        return await self.websocket_handler.handle_websocket(websocket)
+        pass

@@ -46,39 +46,7 @@ def convert_camel_case_to_snake(graphql_name: str) -> str:
     assert convert_camel_case_to_snake("Rfc123") == "rfc_123"
     ```
     """
-
-    max_index = len(graphql_name) - 1
-    lowered_name = graphql_name.lower()
-
-    python_name = ""
-    for i, c in enumerate(lowered_name):
-        if i > 0 and (
-            # testWord -> test_word
-            (
-                c != graphql_name[i]
-                and graphql_name[i - 1] != "_"
-                and python_name
-                and graphql_name[i - 1] == python_name[-1]
-            )
-            # TESTWord -> test_word
-            or (
-                i < max_index
-                and graphql_name[i] != c
-                and graphql_name[i + 1] == lowered_name[i + 1]
-                and graphql_name[i + 1] != "_"
-            )
-            # test134 -> test_134
-            or (c.isdigit() and not graphql_name[i - 1].isdigit())
-            # 134test -> 134_test
-            or (
-                not c.isdigit()
-                and graphql_name[i] != "_"
-                and graphql_name[i - 1].isdigit()
-            )
-        ):
-            python_name += "_"
-        python_name += c
-    return python_name
+    pass
 
 
 def gql(value: str) -> str:
@@ -115,8 +83,7 @@ def gql(value: str) -> str:
     )
     ```
     """
-    parse(value)
-    return value
+    pass
 
 
 def unwrap_graphql_error(
@@ -157,10 +124,7 @@ def unwrap_graphql_error(
     assert unwrap_graphql_error(error) == error
     ```
     """  # noqa: E501
-
-    if isinstance(error, GraphQLError):
-        return unwrap_graphql_error(error.original_error)
-    return error
+    pass
 
 
 def type_implements_interface(interface: str, graphql_type: GraphQLType) -> bool:
@@ -175,45 +139,26 @@ def type_implements_interface(interface: str, graphql_type: GraphQLType) -> bool
     `graphql_type`: a `GraphQLType` interface to test. It may or may not have
     the `interfaces` attribute.
     """
-
-    try:
-        return interface in [i.name for i in graphql_type.interfaces]  # type: ignore
-    except AttributeError:
-        pass
-
-    return False
+    pass
 
 
 def get_operation_type(
     graphql_document: DocumentNode, operation_name: str | None = None
 ) -> OperationType:
-    if operation_name:
-        for d in graphql_document.definitions:
-            d = cast(OperationDefinitionNode, d)
-            if d.name and d.name.value == operation_name:
-                return d.operation
-    else:
-        for definition in graphql_document.definitions:
-            if isinstance(definition, OperationDefinitionNode):
-                return definition.operation
-    raise RuntimeError("Can't get GraphQL operation type")
+    pass
 
 
 def type_set_extension(
     object_type: GraphQLNamedType, extension_name: str, value: Any
 ) -> None:
-    if getattr(object_type, "extensions", None) is None:
-        object_type.extensions = {}
-    object_type.extensions[extension_name] = value
+    pass
 
 
 def type_get_extension(
     object_type: GraphQLNamedType, extension_name: str, fallback: Any = None
 ) -> Any:
-    return getattr(object_type, "extensions", {}).get(extension_name, fallback)
+    pass
 
 
 def is_async_callable(obj: Any) -> bool:
-    return inspect.iscoroutinefunction(obj) or (
-        callable(obj) and inspect.iscoroutinefunction(obj.__call__)
-    )
+    pass

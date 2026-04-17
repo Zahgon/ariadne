@@ -10,16 +10,7 @@ from .types import Resolver
 
 
 def resolve_parent_field(parent: Any, field_name: str) -> Any:
-    value = parent
-    for name in field_name.split("."):
-        if isinstance(value, Mapping):
-            value = value.get(name)
-        else:
-            value = getattr(value, name, None)
-
-        if value is None:
-            break
-    return value
+    pass
 
 
 def resolve_to(attr_name: str) -> Resolver:
@@ -35,15 +26,7 @@ def resolve_to(attr_name: str) -> Resolver:
     `attr_name`: a `str` with name of attribute or `dict` key to return from
     resolved object.
     """
-
-    def resolver(parent: Any, info: GraphQLResolveInfo, **kwargs) -> Any:
-        value = resolve_parent_field(parent, attr_name)
-        if callable(value):
-            return value(info, **kwargs)
-        return value
-
-    resolver._ariadne_alias_resolver = True  # type: ignore
-    return resolver
+    pass
 
 
 def is_default_resolver(resolver: Resolver | None) -> bool:
@@ -61,6 +44,4 @@ def is_default_resolver(resolver: Resolver | None) -> bool:
 
     `resolver`: a function `None` to test or `None`.
     """
-    if not resolver or resolver == default_field_resolver:
-        return True
-    return hasattr(resolver, "_ariadne_alias_resolver")
+    pass

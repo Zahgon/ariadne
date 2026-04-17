@@ -26,4 +26,4 @@ class ExplorerApollo(Explorer):
         )
 
     def html(self, request: Any) -> str:
-        return self.parsed_html
+        pass

@@ -92,8 +92,7 @@ class GraphQLTransportWSHandler(GraphQLWebsocketHandlerBase):
 
         https://asgi.readthedocs.io/en/latest/specs/main.html
         """
-        websocket = WebSocket(scope=scope, receive=receive, send=send)
-        await self.handle_websocket(websocket)
+        pass
 
     async def handle_websocket(self, websocket: WebSocket):
         """Handle GraphQL the WebSocket connection.
@@ -105,52 +104,12 @@ class GraphQLTransportWSHandler(GraphQLWebsocketHandlerBase):
 
         `websocket`: the `WebSocket` instance from Starlette or FastAPI.
         """
-        await websocket.accept("graphql-transport-ws")
-
-        client_context = ClientContext()
-        timeout_handler = self.handle_connection_init_timeout(websocket, client_context)
-        client_context.connection_init_timeout_task = asyncio.create_task(
-            timeout_handler
-        )
-
-        try:
-            while WebSocketState.DISCONNECTED not in (
-                websocket.client_state,
-                websocket.application_state,
-            ):
-                message = await websocket.receive_json()
-                await self.handle_websocket_message(websocket, message, client_context)
-        except WebSocketDisconnect:
-            pass
-        finally:
-            for operation_id in list(client_context.operations.keys()):
-                await self.stop_websocket_operation(
-                    websocket, operation_id, client_context
-                )
-
-            try:
-                if self.on_disconnect:
-                    result = self.on_disconnect(websocket)
-                    if result and isawaitable(result):
-                        await result
-            except Exception as error:
-                if not isinstance(error, GraphQLError):
-                    error = GraphQLError(str(error), original_error=error)
-                log_error(error, self.logger)
+        pass
 
     async def handle_connection_init_timeout(
         self, websocket: WebSocket, client_context: ClientContext
     ):
-        delay = self.connection_init_wait_timeout.total_seconds()
-        await asyncio.sleep(delay=delay)
-        if client_context.connection_init_received:
-            return
-        if WebSocketState.DISCONNECTED not in (
-            websocket.client_state,
-            websocket.application_state,
-        ):
-            # 4408: Connection initialisation timeout
-            await websocket.close(code=4408)
+        pass
 
     async def handle_websocket_message(
         self,
@@ -169,27 +128,7 @@ class GraphQLTransportWSHandler(GraphQLWebsocketHandlerBase):
         `client_context`: a `ClientContext` object with extra state of current
         websocket connection.
         """
-        operation_id = cast(str, message.get("id"))
-        message_type = cast(str, message.get("type"))
-
-        if message_type == GraphQLTransportWSHandler.GQL_CONNECTION_INIT:
-            await self.handle_websocket_connection_init_message(
-                websocket, message, client_context
-            )
-        elif message_type == GraphQLTransportWSHandler.GQL_PING:
-            await self.handle_websocket_ping_message(websocket, client_context)
-        elif message_type == GraphQLTransportWSHandler.GQL_PONG:
-            await self.handle_websocket_pong_message(websocket, client_context)
-        elif message_type == GraphQLTransportWSHandler.GQL_COMPLETE:
-            await self.handle_websocket_complete_message(
-                websocket, operation_id, client_context
-            )
-        elif message_type == GraphQLTransportWSHandler.GQL_SUBSCRIBE:
-            await self.handle_websocket_subscribe(
-                websocket, message.get("payload"), operation_id, client_context
-            )
-        else:
-            await self.handle_websocket_invalid_type(websocket)
+        pass
 
     async def handle_websocket_connection_init_message(
         self,
@@ -208,26 +147,7 @@ class GraphQLTransportWSHandler(GraphQLWebsocketHandlerBase):
         `client_context`: a `ClientContext` object with extra state of current
         websocket connection.
         """
-        if client_context.connection_init_received:
-            # 4429: Too many initialisation requests
-            await websocket.close(code=4429)
-            return
-
-        client_context.connection_init_received = True
-
-        try:
-            if self.on_connect:
-                result = self.on_connect(websocket, message.get("payload"))
-                if result and isawaitable(result):
-                    await result
-
-            await websocket.send_json(
-                {"type": GraphQLTransportWSHandler.GQL_CONNECTION_ACK}
-            )
-            client_context.connection_acknowledged = True
-        except Exception as error:
-            log_error(error, self.logger)
-            await websocket.close()
+        pass
 
     async def handle_websocket_ping_message(
         self,
@@ -243,7 +163,7 @@ class GraphQLTransportWSHandler(GraphQLWebsocketHandlerBase):
         `client_context`: a `ClientContext` object with extra state of current
         websocket connection.
         """
-        await websocket.send_json({"type": GraphQLTransportWSHandler.GQL_PONG})
+        pass
 
     async def handle_websocket_pong_message(
         self,
@@ -283,7 +203,7 @@ class GraphQLTransportWSHandler(GraphQLWebsocketHandlerBase):
         `client_context`: a `ClientContext` object with extra state of current
         websocket connection.
         """
-        await self.stop_websocket_operation(websocket, operation_id, client_context)
+        pass
 
     async def handle_websocket_subscribe(
         self,
@@ -305,117 +225,7 @@ class GraphQLTransportWSHandler(GraphQLWebsocketHandlerBase):
         `client_context`: a `ClientContext` object with extra state of current
         websocket connection.
         """
-        if not client_context.connection_acknowledged:
-            await websocket.close(code=4401)
-            return
-
-        if operation_id in client_context.operations:
-            await websocket.close(code=4409)
-            return
-
-        validate_data(data)
-
-        context_value = await self.get_context_for_request(websocket, data)
-
-        try:
-            query_document = parse_query(context_value, self.query_parser, data)
-            operation_type = get_operation_type(
-                query_document, data.get("operationName")
-            )
-        except GraphQLError as error:
-            log_error(error, self.logger)
-            await websocket.send_json(
-                {
-                    "type": GraphQLTransportWSHandler.GQL_ERROR,
-                    "id": operation_id,
-                    "payload": [self.error_formatter(error, self.debug)],
-                }
-            )
-            return
-
-        if operation_type == OperationType.SUBSCRIPTION:
-            if self.schema is None:
-                raise TypeError(
-                    "schema is not set, call configure method to initialize it"
-                )
-
-            success, results_producer = await subscribe(
-                self.schema,
-                data,
-                context_value=context_value,
-                root_value=self.root_value,
-                query_document=query_document,
-                query_validator=self.query_validator,
-                validation_rules=self.validation_rules,
-                debug=self.debug,
-                introspection=self.introspection,
-                logger=self.logger,
-                error_formatter=self.error_formatter,
-            )
-        else:
-            if self.http_handler is None:
-                raise TypeError(
-                    "http_handler is not set, call configure method to initialize it"
-                )
-
-            success, result = await self.http_handler.execute_graphql_query(
-                websocket,
-                data,
-                context_value=context_value,
-                query_document=query_document,
-            )
-
-            async def get_results():
-                yield result
-
-            # if success then AsyncGenerator is expected, for error it will be List
-            if success:
-                results_producer = get_results()
-            else:
-                results_producer = result["errors"]
-
-        if not success:
-            if not isinstance(results_producer, list):
-                error_payload = cast(list[dict], [results_producer])
-            else:
-                error_payload = results_producer
-
-            await websocket.send_json(
-                {
-                    "type": GraphQLTransportWSHandler.GQL_ERROR,
-                    "id": operation_id,
-                    "payload": error_payload,
-                }
-            )
-        else:
-            results_producer = cast(
-                AsyncGenerator[ExecutionResult, None], results_producer
-            )
-            client_context.operations[operation_id] = Operation(
-                id=operation_id,
-                name=data.get("operationName"),
-                generator=results_producer,
-            )
-
-            if self.on_operation:
-                try:
-                    result = self.on_operation(
-                        websocket, client_context.operations[operation_id]
-                    )
-                    if result and isawaitable(result):
-                        await result
-                except Exception as error:
-                    if not isinstance(error, GraphQLError):
-                        error = GraphQLError(str(error), original_error=error)
-                    log_error(error, self.logger)
-
-            # store Task in the operation_tasks list so that we can cancel such task
-            # if client sends the "complete" message
-            client_context.operation_tasks[operation_id] = asyncio.ensure_future(
-                self.observe_async_results(
-                    websocket, results_producer, operation_id, client_context
-                )
-            )
+        pass
 
     async def handle_websocket_invalid_type(self, websocket: WebSocket):
         """Handles unsupported or invalid websocket message.
@@ -426,7 +236,7 @@ class GraphQLTransportWSHandler(GraphQLWebsocketHandlerBase):
 
         `websocket`: the `WebSocket` instance from Starlette or FastAPI.
         """
-        await websocket.close(code=4400)
+        pass
 
     async def handle_on_complete(
         self,
@@ -441,15 +251,7 @@ class GraphQLTransportWSHandler(GraphQLWebsocketHandlerBase):
 
         `operation`: a completed `Operation`.
         """
-        if self.on_complete:
-            try:
-                result = self.on_complete(websocket, operation)
-                if result and isawaitable(result):
-                    await result
-            except Exception as error:
-                if not isinstance(error, GraphQLError):
-                    error = GraphQLError(str(error), original_error=error)
-                log_error(error, self.logger)
+        pass
 
     async def stop_websocket_operation(
         self,
@@ -468,17 +270,7 @@ class GraphQLTransportWSHandler(GraphQLWebsocketHandlerBase):
         `client_context`: a `ClientContext` object with extra state of current
         websocket connection.
         """
-        if operation_id not in client_context.operations:
-            return
-
-        operation = client_context.operations.pop(operation_id)
-        await self.handle_on_complete(websocket, operation)
-
-        otask = client_context.operation_tasks.pop(operation_id)
-        otask.cancel()
-        with suppress(asyncio.CancelledError):
-            await otask
-        await operation.generator.aclose()
+        pass
 
     async def observe_async_results(
         self,
@@ -502,55 +294,4 @@ class GraphQLTransportWSHandler(GraphQLWebsocketHandlerBase):
         `client_context`: a `ClientContext` object with extra state of current
         websocket connection.
         """
-        try:
-            async for result in results_producer:
-                if not isinstance(result, dict):
-                    payload = {}
-                    if result.data:
-                        payload["data"] = result.data
-                    if result.errors:
-                        for error in result.errors:
-                            log_error(error, self.logger)
-                        payload["errors"] = [
-                            self.error_formatter(error, self.debug)
-                            for error in result.errors
-                        ]
-                else:
-                    payload = result
-
-                await websocket.send_json(
-                    {
-                        "type": GraphQLTransportWSHandler.GQL_NEXT,
-                        "id": operation_id,
-                        "payload": payload,
-                    }
-                )
-        except asyncio.CancelledError:
-            # if asyncio Task is cancelled then CancelledError
-            # is thrown in the coroutine
-            raise
-        except Exception as error:
-            if not isinstance(error, GraphQLError):
-                error = GraphQLError(str(error), original_error=error)
-            log_error(error, self.logger)
-            payload = {"errors": [self.error_formatter(error, self.debug)]}
-
-            await websocket.send_json(
-                {
-                    "type": GraphQLTransportWSHandler.GQL_NEXT,
-                    "id": operation_id,
-                    "payload": payload,
-                }
-            )
-
-        operation = client_context.operations.pop(operation_id)
-        del client_context.operation_tasks[operation_id]
-        await self.handle_on_complete(websocket, operation)
-
-        if WebSocketState.DISCONNECTED not in (
-            websocket.client_state,
-            websocket.application_state,
-        ):
-            await websocket.send_json(
-                {"type": GraphQLTransportWSHandler.GQL_COMPLETE, "id": operation_id}
-            )
+        pass

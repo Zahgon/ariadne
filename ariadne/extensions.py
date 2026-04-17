@@ -58,14 +58,7 @@ class ExtensionManager:
         `manager_class` a `type` of middleware manager to use. `MiddlewareManager`
         is used if this argument is passed `None` or omitted.
         """
-        if not middleware and not self.extensions:
-            return None
-
-        middleware = middleware or []
-        if manager_class:
-            return manager_class(*middleware, *self.extensions)
-
-        return MiddlewareManager(*middleware, *self.extensions)
+        pass
 
     @contextmanager
     def request(self):
@@ -74,21 +67,14 @@ class ExtensionManager:
         Runs `request_started` hook at beginning and `request_finished` at
         the end of request processing, enabling APM extensions like ApolloTracing.
         """
-        for ext in self.extensions:
-            ext.request_started(self.context)
-        try:
-            yield
-        finally:
-            for ext in self.extensions_reversed:
-                ext.request_finished(self.context)
+        pass
 
     def has_errors(self, errors: list[GraphQLError]):
         """Propagates GraphQL errors returned by GraphQL server to extensions.
 
         Should be called only when there are errors.
         """
-        for ext in self.extensions:
-            ext.has_errors(errors, self.context)
+        pass
 
     def format(self) -> dict:
         """Gathers data from extensions for inclusion in server's response JSON.
@@ -97,9 +83,4 @@ class ExtensionManager:
 
         Returns `dict` with JSON-serializable data.
         """
-        data = {}
-        for ext in self.extensions:
-            ext_data = ext.format(self.context)
-            if ext_data:
-                data.update(ext_data)
-        return data
+        pass

@@ -177,11 +177,7 @@ class ObjectType(SchemaBindable):
         `name`: a `str` with a name of the GraphQL object's field in GraphQL schema to
         bind decorated resolver to.
         """
-        if not isinstance(name, str):
-            raise ValueError(
-                'field decorator should be passed a field name: @foo.field("name")'
-            )
-        return self.create_register_resolver(name)
+        pass
 
     def create_register_resolver(self, name: str) -> Callable[[Resolver], Resolver]:
         """Return a decorator that sets decorated function
@@ -192,12 +188,7 @@ class ObjectType(SchemaBindable):
         `name`: a `str` with a name of the GraphQL object's field in GraphQL schema to
         bind decorated resolver to.
         """
-
-        def register_resolver(f: Resolver) -> Resolver:
-            self._resolvers[name] = f
-            return f
-
-        return register_resolver
+        pass
 
     def set_field(self, name, resolver: Resolver) -> Resolver:
         """Set a resolver for the field name.
@@ -209,8 +200,7 @@ class ObjectType(SchemaBindable):
 
         `resolver`: a `Resolver` function to use.
         """
-        self._resolvers[name] = resolver
-        return resolver
+        pass
 
     def set_alias(self, name: str, to: str) -> None:
         """Set an alias resolver for the field name to given Python name.
@@ -222,7 +212,7 @@ class ObjectType(SchemaBindable):
 
         `to`: a `str` of an attribute or dict key to resolve this field to.
         """
-        self._resolvers[name] = resolve_to(to)
+        pass
 
     def bind_to_schema(self, schema: GraphQLSchema) -> None:
         """Binds this `ObjectType` instance to the instance of GraphQL schema.
@@ -231,30 +221,16 @@ class ObjectType(SchemaBindable):
         fields `resolve` attributes. If field already has other resolver set on
         its `resolve` attribute, this resolver is replaced with the new one.
         """
-        graphql_type = schema.type_map.get(self.name)
-        self.validate_graphql_type(graphql_type)
-        graphql_type = cast(GraphQLObjectType, graphql_type)
-        self.bind_resolvers_to_graphql_type(graphql_type)
+        pass
 
     def validate_graphql_type(self, graphql_type: GraphQLNamedType | None) -> None:
         """Validates that schema's GraphQL type associated with this `ObjectType`
         is a `type`."""
-        if not graphql_type:
-            raise ValueError(f"Type {self.name} is not defined in the schema")
-        if not isinstance(graphql_type, GraphQLObjectType):
-            raise ValueError(
-                f"{self.name} is defined in the schema, "
-                f"but it is instance of {type(graphql_type).__name__} "
-                f"(expected {GraphQLObjectType.__name__})"
-            )
+        pass
 
     def bind_resolvers_to_graphql_type(self, graphql_type, replace_existing=True):
         """Binds this `ObjectType` instance to the instance of GraphQL schema."""
-        for field, resolver in self._resolvers.items():
-            if field not in graphql_type.fields:
-                raise ValueError(f"Field {field} is not defined on type {self.name}")
-            if graphql_type.fields[field].resolve is None or replace_existing:
-                graphql_type.fields[field].resolve = resolver
+        pass
 
 
 class QueryType(ObjectType):

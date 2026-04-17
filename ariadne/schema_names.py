@@ -73,16 +73,7 @@ def convert_schema_names(
     names from `camelCase` to `snake_case`. If not provided, default one
     based on `convert_camel_case_to_snake` is used.
     """
-    name_converter = name_converter or default_schema_name_converter
-
-    for type_name, graphql_type in schema.type_map.items():
-        if (
-            isinstance(graphql_type, GraphQLObjectType)
-            and type_name not in GRAPHQL_SPEC_TYPES
-        ):
-            convert_names_in_schema_object(name_converter, graphql_type, schema)
-        if isinstance(graphql_type, GraphQLInputObjectType):
-            convert_names_in_schema_input(name_converter, graphql_type, schema)
+    pass
 
 
 def convert_names_in_schema_object(
@@ -90,22 +81,7 @@ def convert_names_in_schema_object(
     graphql_object: GraphQLObjectType,
     schema: GraphQLSchema,
 ) -> None:
-    for field_name, field in graphql_object.fields.items():
-        if field.args:
-            convert_names_in_schema_args(
-                name_converter, field, schema, graphql_object.name, field_name
-            )
-
-        if field.resolve:
-            continue
-
-        converted_name = name_converter(
-            field_name, schema, (graphql_object.name, field_name)
-        )
-        if converted_name == field_name:
-            continue
-
-        field.resolve = resolve_to(converted_name)
+    pass
 
 
 def convert_names_in_schema_args(
@@ -115,17 +91,7 @@ def convert_names_in_schema_args(
     object_name: str,
     field_name: str,
 ) -> None:
-    for arg_name, arg in graphql_field.args.items():
-        if arg.out_name:
-            continue
-
-        converted_name = name_converter(
-            arg_name, schema, (object_name, field_name, arg_name)
-        )
-        if converted_name == arg_name:
-            continue
-
-        arg.out_name = converted_name
+    pass
 
 
 def convert_names_in_schema_input(
@@ -133,18 +99,8 @@ def convert_names_in_schema_input(
     graphql_input: GraphQLInputObjectType,
     schema: GraphQLSchema,
 ) -> None:
-    for field_name, field in graphql_input.fields.items():
-        if field.out_name:
-            continue
-
-        converted_name = name_converter(
-            field_name, schema, (graphql_input.name, field_name)
-        )
-        if converted_name == field_name:
-            continue
-
-        field.out_name = converted_name
+    pass
 
 
 def default_schema_name_converter(graphql_name: str, *_) -> str:
-    return convert_camel_case_to_snake(graphql_name)
+    pass

@@ -84,47 +84,7 @@ class ExplorerPlayground(Explorer):
         tracing_tracing_supported: bool | None = None,
         query_plan_hide_query_plan_response: bool | None = None,
     ) -> SettingsDict:
-        settings: SettingsDict = {}
-        if editor_cursor_shape:
-            settings["editor.cursorShape"] = editor_cursor_shape
-        if editor_font_family:
-            settings["editor.fontFamily"] = editor_font_family
-        if editor_font_size:
-            settings["editor.fontSize"] = editor_font_size
-        if editor_reuse_headers is not None:
-            settings["editor.reuseHeaders"] = editor_reuse_headers
-        if editor_theme:
-            settings["editor.theme"] = editor_theme
-        if general_beta_updates is not None:
-            settings["general.betaUpdates"] = general_beta_updates
-        if prettier_print_width:
-            settings["prettier.printWidth"] = prettier_print_width
-        if prettier_tab_width:
-            settings["prettier.tabWidth"] = prettier_tab_width
-        if prettier_use_tabs is not None:
-            settings["prettier.useTabs"] = prettier_use_tabs
-        if request_credentials:
-            settings["request.credentials"] = request_credentials
-        if request_global_headers:
-            settings["request.globalHeaders"] = request_global_headers
-        if schema_polling_enable is not None:
-            settings["schema.polling.enable"] = schema_polling_enable
-        if schema_polling_endpoint_filter:
-            settings["schema.polling.endpointFilter"] = schema_polling_endpoint_filter
-        if schema_polling_interval:
-            settings["schema.polling.interval"] = schema_polling_interval
-        if schema_disable_comments is not None:
-            settings["schema.disableComments"] = schema_disable_comments
-        if tracing_hide_tracing_response is not None:
-            settings["tracing.hideTracingResponse"] = tracing_hide_tracing_response
-        if tracing_tracing_supported is not None:
-            settings["tracing.tracingSupported"] = tracing_tracing_supported
-        if query_plan_hide_query_plan_response is not None:
-            settings["queryPlan.hideQueryPlanResponse"] = (
-                query_plan_hide_query_plan_response
-            )
-
-        return settings
+        pass
 
     def html(self, request: Any) -> str:
-        return self.parsed_html
+        pass

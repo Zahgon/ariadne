@@ -71,22 +71,9 @@ class EnumType(SchemaBindable):
 
     def bind_to_schema(self, schema: GraphQLSchema) -> None:
         """Binds this `EnumType` instance to the instance of GraphQL schema."""
-        graphql_type = schema.type_map.get(self.name)
-        self.validate_graphql_type(graphql_type)
-        graphql_type = cast(GraphQLEnumType, graphql_type)
-
-        for key, value in self.values.items():
-            if key not in graphql_type.values:
-                raise ValueError(f"Value {key} is not defined on enum {self.name}")
-            graphql_type.values[key].value = value
+        pass
 
     def validate_graphql_type(self, graphql_type: GraphQLNamedType | None) -> None:
         """Validates that schema's GraphQL type associated with this `EnumType`
         is an `enum`."""
-        if not graphql_type:
-            raise ValueError(f"Enum {self.name} is not defined in the schema")
-        if not isinstance(graphql_type, GraphQLEnumType):
-            raise ValueError(
-                f"{self.name} is defined in the schema, but it is instance of "
-                f"{type(graphql_type).__name__} (expected {GraphQLEnumType.__name__})"
-            )
+        pass

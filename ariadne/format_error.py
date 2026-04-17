@@ -24,13 +24,7 @@ def format_error(error: GraphQLError, debug: bool = False) -> dict:
     `debug`: a `bool` that controls if debug data should be included in
     result `dict`. Defaults to `False`.
     """
-
-    formatted = cast(dict, error.formatted)
-    if debug:
-        if "extensions" not in formatted:
-            formatted["extensions"] = {}
-        formatted["extensions"]["exception"] = get_error_extension(error)
-    return formatted
+    pass
 
 
 def get_error_extension(error: GraphQLError) -> dict | None:
@@ -44,14 +38,7 @@ def get_error_extension(error: GraphQLError) -> dict | None:
 
     `error`: an `GraphQLError` to return context and stacktrace for.
     """
-    unwrapped_error = unwrap_graphql_error(error)
-    if unwrapped_error is None or not error.__traceback__:
-        return None
-
-    return {
-        "stacktrace": get_formatted_error_traceback(unwrapped_error),
-        "context": get_formatted_error_context(unwrapped_error),
-    }
+    pass
 
 
 def get_formatted_error_traceback(error: Exception) -> list[str]:
@@ -68,10 +55,7 @@ def get_formatted_error_traceback(error: Exception) -> list[str]:
 
     `error`: an `Exception` to return formatted stacktrace for.
     """
-    formatted = []
-    for line in format_exception(type(error), error, error.__traceback__):
-        formatted.extend(line.rstrip().splitlines())
-    return formatted
+    pass
 
 
 def get_formatted_error_context(error: Exception) -> dict | None:
@@ -85,10 +69,4 @@ def get_formatted_error_context(error: Exception) -> dict | None:
 
     `error`: an `Exception` to return formatted context for.
     """
-
-    tb_last = error.__traceback__
-    while tb_last and tb_last.tb_next:
-        tb_last = tb_last.tb_next
-    if tb_last is None:
-        return None
-    return {key: repr(value) for key, value in tb_last.tb_frame.f_locals.items()}
+    pass

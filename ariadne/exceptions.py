@@ -57,7 +57,7 @@ class GraphQLFileSyntaxError(Exception):
 
         `message`: a `str` with validation message.
         """
-        return f"Could not load {file_path}:\n{message}"
+        pass
 
     def __str__(self):
         """Returns error message."""

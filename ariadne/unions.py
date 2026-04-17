@@ -155,11 +155,10 @@ class UnionType(SchemaBindable):
 
 
         @union_type.type_resolver
-        def type_resolver(obj: Any, *_) -> str: ...
+        def type_resolver(obj: Any, *_) -> str: pass
         ```
         """
-        self._resolve_type = type_resolver
-        return type_resolver
+        pass
 
     # Alias type resolver for consistent decorator API
     type_resolver = set_type_resolver
@@ -170,19 +169,9 @@ class UnionType(SchemaBindable):
         Sets `resolve_type` attribute on GraphQL union. If this attribute was
         previously set, it will be replaced to new value.
         """
-        graphql_type = schema.type_map.get(self.name)
-        self.validate_graphql_type(graphql_type)
-        graphql_type = cast(GraphQLUnionType, graphql_type)
-        graphql_type.resolve_type = self._resolve_type
+        pass
 
     def validate_graphql_type(self, graphql_type: GraphQLNamedType | None) -> None:
         """Validates that schema's GraphQL type associated with this `UnionType`
         is an `union`."""
-        if not graphql_type:
-            raise ValueError(f"Type {self.name} is not defined in the schema")
-        if not isinstance(graphql_type, GraphQLUnionType):
-            raise ValueError(
-                f"{self.name} is defined in the schema, "
-                f"but it is instance of {type(graphql_type).__name__} "
-                f"(expected {GraphQLUnionType.__name__})"
-            )
+        pass

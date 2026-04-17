@@ -254,7 +254,7 @@ class BaseProxyRootValue:
         Default implementation in `BaseProxyRootValue` is a passthrough that
         returns `result` value without any changes.
         """
-        return result
+        pass
 
 
 """Type of `query_parser` option of GraphQL servers.
@@ -385,7 +385,7 @@ class QueryValidator(Protocol):
         rules: Collection[type[ASTValidationRule]] | None = None,
         max_errors: int | None = None,
         type_info: TypeInfo | None = None,
-    ) -> list[GraphQLError]: ...
+    ) -> list[GraphQLError]: pass
 
 
 """Type of `validation_rules` option of GraphQL servers.
@@ -597,7 +597,7 @@ class Extension:
                 return async_my_extension()
         ```
         """  # noqa: E501
-        return next_(obj, info, **kwargs)
+        pass
 
     def has_errors(self, errors: list[GraphQLError], context: ContextValue) -> None:
         """Extension hook executed when GraphQL encountered errors."""

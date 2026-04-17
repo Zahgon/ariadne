@@ -14,22 +14,7 @@ class FederatedObjectType(ObjectType):
     _reference_resolver: Resolver | None = None
 
     def reference_resolver(self, arg: Resolver | None = None) -> Resolver:
-        def register_reference_resolver(f: Resolver) -> Resolver:
-            self._reference_resolver = f
-            return f
-
-        if callable(arg):
-            return register_reference_resolver(arg)
-        return register_reference_resolver
+        pass
 
     def bind_to_schema(self, schema: GraphQLSchema) -> None:
-        super().bind_to_schema(schema)
-
-        if callable(self._reference_resolver):
-            graphql_type = schema.type_map.get(self.name)
-            graphql_type = cast(GraphQLNamedType, graphql_type)
-            type_set_extension(
-                graphql_type,
-                "__resolve_reference__",
-                self._reference_resolver,
-            )
+        pass
